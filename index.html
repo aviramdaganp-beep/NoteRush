@@ -720,8 +720,8 @@ function cloudCanonicalName(name){
 }
 function cloudReconcileNames(){
  const aliases=new Map();for(const a of cloudAliases){const p=cloudPlayers.find(x=>x.id===a.player_id);if(p)aliases.set(a.name_key,p.display_name)}
- if(!aliases.size)return;
  const oldNames=[...users,...localRecords.map(r=>r.name),...cloudRecords.map(r=>r.name),...cloudQueue.players,...cloudQueue.games.map(r=>r.name),...cloudQueue.groups.map(r=>r.name),...cloudLegacy.players,...cloudLegacy.records.map(r=>r.name),player];
+ const changes=oldNames.some(n=>typeof n==='string'&&n&&cloudCanonicalName(n)!==n);if(!changes)return;
  for(const n of oldNames){if(typeof n!=='string'||!n)continue;const replacement=aliases.get(norm(n));if(!replacement||norm(n)===norm(replacement))continue;
   try{const oldKey=profileKey+norm(n),newKey=profileKey+norm(replacement),old=JSON.parse(localStorage.getItem(oldKey)||'null'),current=JSON.parse(localStorage.getItem(newKey)||'null');if(old?.version===profileVersion&&calNotes.every(m=>validVector(old.piano?.[m]?.[0]))&&!(current?.version===profileVersion&&calNotes.every(m=>validVector(current.piano?.[m]?.[0]))))localStorage.setItem(newKey,JSON.stringify(old))}catch(e){}
  }
